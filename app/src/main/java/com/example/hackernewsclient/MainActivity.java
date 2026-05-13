@@ -25,7 +25,6 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
 
-    // 消息类型
     private static final int MSG_LOADING = 1;
     private static final int MSG_FIRST_SUCCESS = 2;
     private static final int MSG_LOAD_MORE_SUCCESS = 3;
@@ -46,53 +45,52 @@ public class MainActivity extends AppCompatActivity {
     private final int PAGE_COUNT = 10;
     private boolean hasMore = true;
 
-    // 静态内部类 + 弱引用 → 避免内存泄漏（作业高分点）
-    private static class MainHandler extends Handler {
-        private final WeakReference<MainActivity> activityRef;
-
-        public MainHandler(MainActivity activity) {
+    // 安全 Handler（无内存泄漏）
+    private static class MyHandler extends Handler {
+        private final WeakReference<MainActivity> ref;
+        public MyHandler(MainActivity activity) {
             super(Looper.getMainLooper());
-            this.activityRef = new WeakReference<>(activity);
+            ref = new WeakReference<>(activity);
         }
 
         @Override
         public void handleMessage(@NonNull Message msg) {
-            super.handleMessage(msg);
-            MainActivity activity = activityRef.get();
-            if (activity == null) return;
+            MainActivity act = ref.get();
+            if (act == null) return;
 
-            activity.isLoading = false;
+            act.isLoading = false;
             switch (msg.what) {
                 case MSG_LOADING:
-                    activity.tvStatus.setText("正在加载新闻...");
+                    act.tvStatus.setText("状态：正在请求新闻数据...");
                     break;
 
                 case MSG_FIRST_SUCCESS:
                     List<NewsItem> firstList = (List<NewsItem>) msg.obj;
-                    activity.newsAdapter.setNewsList(firstList);
-                    activity.tvStatus.setText("首次加载完成：" + firstList.size() + "条");
-                    activity.hasMore = true;
+                    act.newsAdapter.setNewsList(firstList);
+                    act.tvStatus.setText("状态：首次加载完成 → " + firstList.size() + " 条新闻");
+                    act.hasMore = true;
                     break;
 
                 case MSG_LOAD_MORE_SUCCESS:
                     List<NewsItem> moreList = (List<NewsItem>) msg.obj;
-                    activity.newsAdapter.addNewsList(moreList);
-                    activity.tvStatus.setText("已加载：" + activity.newsAdapter.getItemCount() + "条新闻");
+                    act.newsAdapter.addNewsList(moreList);
+                    int total = act.newsAdapter.getItemCount();
+                    act.tvStatus.setText("状态：加载更多完成 → 共 " + total + " 条新闻");
 
-                    if (activity.newsAdapter.getItemCount() >= activity.totalNewsIdList.size()) {
-                        activity.hasMore = false;
-                        activity.tvStatus.setText("已加载全部新闻");
+                    if (total >= act.totalNewsIdList.size()) {
+                        act.hasMore = false;
+                        act.tvStatus.setText("状态：已加载全部新闻 ✅");
                     }
                     break;
 
                 case MSG_ERROR:
-                    activity.tvStatus.setText("加载失败：" + msg.obj);
+                    act.tvStatus.setText("状态：加载失败 → " + msg.obj);
                     break;
             }
         }
     }
 
-    private MainHandler mainHandler;
+    private MyHandler handler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,8 +99,8 @@ public class MainActivity extends AppCompatActivity {
 
         okHttpClient = new OkHttpClient();
         gson = new Gson();
-        executorService = Executors.newFixedThreadPool(2); // 规范线程池
-        mainHandler = new MainHandler(this);
+        executorService = Executors.newFixedThreadPool(2);
+        handler = new MyHandler(this);
 
         initView();
         initRecyclerView();
@@ -113,34 +111,35 @@ public class MainActivity extends AppCompatActivity {
         tvStatus = findViewById(R.id.tv_status);
         recyclerView = findViewById(R.id.recycler_view);
 
-        btnLoadNews.setOnClickListener(v -> startFirstLoad());
+        btnLoadNews.setOnClickListener(v -> startLoad());
     }
 
     private void initRecyclerView() {
-        LinearLayoutManager manager = new LinearLayoutManager(this);
-        recyclerView.setLayoutManager(manager);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
         newsAdapter = new NewsAdapter(new ArrayList<>());
         recyclerView.setAdapter(newsAdapter);
     }
 
-    // 第一次加载
-    private void startFirstLoad() {
+    // 开始加载
+    private void startLoad() {
         if (isLoading) return;
         isLoading = true;
         currentPage = 0;
         hasMore = true;
-        mainHandler.sendEmptyMessage(MSG_LOADING);
+        handler.sendEmptyMessage(MSG_LOADING);
 
         executorService.execute(() -> {
             try {
                 String url = "https://hacker-news.firebaseio.com/v0/topstories.json";
                 Response response = okHttpClient.newCall(new Request.Builder().url(url).build()).execute();
 
-                if (response.isSuccessful() && response.body() != null) {
-                    Type type = new TypeToken<List<Integer>>() {}.getType();
-                    totalNewsIdList = gson.fromJson(response.body().string(), type);
-                    loadPageData(0);
-                }
+                if (!response.isSuccessful()) throw new Exception("服务器错误：" + response.code());
+                if (response.body() == null) throw new Exception("响应数据为空");
+
+                Type type = new TypeToken<List<Integer>>() {}.getType();
+                totalNewsIdList = gson.fromJson(response.body().string(), type);
+                loadPage(0);
+
             } catch (Exception e) {
                 sendError(e.getMessage());
             }
@@ -148,38 +147,35 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // 分页加载
-    private void loadPageData(int page) {
+    private void loadPage(int page) {
         executorService.execute(() -> {
             try {
-                int fromIndex = page * PAGE_COUNT;
-                int toIndex = Math.min(fromIndex + PAGE_COUNT, totalNewsIdList.size());
+                int from = page * PAGE_COUNT;
+                int to = Math.min(from + PAGE_COUNT, totalNewsIdList.size());
 
-                if (fromIndex >= toIndex) {
+                if (from >= to) {
                     hasMore = false;
-                    sendError("已加载全部内容");
+                    sendError("已全部加载");
                     return;
                 }
 
-                List<Integer> pageIds = totalNewsIdList.subList(fromIndex, toIndex);
-                List<NewsItem> items = new ArrayList<>();
+                List<Integer> ids = totalNewsIdList.subList(from, to);
+                List<NewsItem> list = new ArrayList<>();
 
-                for (int id : pageIds) {
+                for (int id : ids) {
                     String itemUrl = "https://hacker-news.firebaseio.com/v0/item/" + id + ".json";
                     Response res = okHttpClient.newCall(new Request.Builder().url(itemUrl).build()).execute();
+
                     if (res.isSuccessful() && res.body() != null) {
                         NewsItem item = gson.fromJson(res.body().string(), NewsItem.class);
-                        if (item != null) items.add(item);
+                        if (item != null) list.add(item);
                     }
                 }
 
                 Message msg = Message.obtain();
-                if (page == 0) {
-                    msg.what = MSG_FIRST_SUCCESS;
-                } else {
-                    msg.what = MSG_LOAD_MORE_SUCCESS;
-                }
-                msg.obj = items;
-                mainHandler.sendMessage(msg);
+                msg.what = page == 0 ? MSG_FIRST_SUCCESS : MSG_LOAD_MORE_SUCCESS;
+                msg.obj = list;
+                handler.sendMessage(msg);
 
             } catch (Exception e) {
                 sendError(e.getMessage());
@@ -187,11 +183,11 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void sendError(String err) {
-        Message msg = Message.obtain();
-        msg.what = MSG_ERROR;
-        msg.obj = err;
-        mainHandler.sendMessage(msg);
+    private void sendError(String msg) {
+        Message message = Message.obtain();
+        message.what = MSG_ERROR;
+        message.obj = msg;
+        handler.sendMessage(message);
     }
 
     @Override
