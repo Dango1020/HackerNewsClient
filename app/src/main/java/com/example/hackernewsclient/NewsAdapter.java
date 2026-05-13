@@ -74,12 +74,7 @@ public class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.NewsViewHolder
                 .error(R.drawable.ic_error)
                 .into(holder.ivThumbnail);
 
-        // 如果有原文链接，显示链接图标
-        if (newsItem.getUrl() != null && !newsItem.getUrl().isEmpty()) {
-            holder.ivLink.setVisibility(View.VISIBLE);
-        } else {
-            holder.ivLink.setVisibility(View.GONE);
-        }
+
     }
 
     /**
@@ -99,7 +94,7 @@ public class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.NewsViewHolder
         TextView tvAuthor;
         TextView tvScore;
         TextView tvTime;
-        ImageView ivLink;
+
 
         public NewsViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -109,7 +104,6 @@ public class NewsAdapter extends RecyclerView.Adapter<NewsAdapter.NewsViewHolder
             tvAuthor = itemView.findViewById(R.id.tv_author);
             tvScore = itemView.findViewById(R.id.tv_score);
             tvTime = itemView.findViewById(R.id.tv_time);
-            ivLink = itemView.findViewById(R.id.iv_link);
         }
     }
 }

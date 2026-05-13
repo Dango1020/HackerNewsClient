@@ -1,177 +1,212 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    tools:context=".MainActivity">
+    android:background="#F8F9FA">
 
-    <!-- 标题 -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="第二节课：ExecutorService 线程池管理"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp"
-        android:textColor="#1976D2" />
-
-    <!-- 副标题 -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="基于Hacker News新闻列表项目 - 升级版"
-        android:textSize="14sp"
-        android:textColor="#666666"
-        android:layout_marginBottom="24dp" />
-
-    <!-- 开始请求按钮 -->
-    <Button
-        android:id="@+id/btn_load_news"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="开始请求新闻数据（ExecutorService版）"
-        android:textSize="16sp"
-        android:padding="12dp"
-        android:layout_marginBottom="20dp"
-        android:backgroundTint="#FF9800"
-        android:textColor="#FFFFFF" />
-
-    <!-- 状态显示区域 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#FFF3E0"
         android:padding="16dp"
-        android:layout_marginBottom="20dp"
-        android:elevation="2dp">
-        
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="当前任务状态："
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#E65100"
-            android:layout_marginBottom="8dp" />
-            
-        <TextView
-            android:id="@+id/tv_status"
+        tools:context=".MainActivity">
+
+        <!-- 标题区域 -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="点击按钮演示ExecutorService组织后台任务"
-            android:textSize="15sp"
-            android:textColor="#333333"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:padding="8dp"
+            android:orientation="vertical"
             android:background="#FFFFFF"
-            android:backgroundTint="#FFFFFF" />
-    </LinearLayout>
+            android:padding="20dp"
+            android:elevation="4dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp">
 
-    <!-- 第二节课重点说明 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#E8EAF6"
-        android:padding="16dp"
-        android:layout_marginBottom="20dp"
-        android:elevation="2dp">
-        
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="第二节课：ExecutorService 线程池管理"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#2196F3" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="基于Hacker News新闻列表项目 - 升级版"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="6dp" />
+
+        </LinearLayout>
+
+        <!-- 加载按钮 -->
+        <Button
+            android:id="@+id/btn_load_news"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="第二节课重点：ExecutorService优势"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#303F9F"
-            android:layout_marginBottom="8dp" />
-            
+            android:text="开始请求新闻数据（ExecutorService版）"
+            android:textSize="16sp"
+            android:paddingVertical="14dp"
+            android:backgroundTint="#2196F3"
+            android:textColor="#FFFFFF"
+            android:elevation="4dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp"/>
+
+        <!-- 状态卡片 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="18dp"
+            android:elevation="3dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="当前任务状态"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#212121"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tv_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="点击按钮演示ExecutorService组织后台任务"
+                android:textSize="15sp"
+                android:textColor="#424242"
+                android:minHeight="50dp"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:background="#F5F5F5"
+                android:radius="8dp"/>
+
+        </LinearLayout>
+
+        <!-- 重点说明卡片 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="18dp"
+            android:elevation="3dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="第二节课重点：ExecutorService优势"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#2196F3"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="• 避免随手new Thread造成线程泛滥
+• 统一管理后台线程资源
+• 提供线程复用，减少创建开销
+• 规范任务提交和执行流程
+• 便于资源释放和内存管理"
+                android:textSize="14sp"
+                android:textColor="#333333"
+                android:lineSpacingExtra="4dp" />
+
+        </LinearLayout>
+
+        <!-- 执行流程卡片 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="18dp"
+            android:elevation="3dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="本次演示执行流程"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#7B1FA2"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1. 主线程接收点击事件
+2. 主线程提交任务给线程池
+3. 后台线程执行网络请求
+4. 请求完成后切回主线程更新UI
+5. 打开Logcat查看线程执行日志"
+                android:textSize="14sp"
+                android:textColor="#333333"
+                android:lineSpacingExtra="4dp" />
+
+        </LinearLayout>
+
+        <!-- 新闻列表区域 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:padding="18dp"
+            android:elevation="3dp"
+            android:layout_marginBottom="16dp"
+            android:radius="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="新闻列表区域"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#424242" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="保留结构，本次聚焦线程管理"
+                android:textSize="12sp"
+                android:textColor="#757575"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:background="#F5F5F5"
+                android:padding="8dp"
+                tools:listitem="@layout/item_news" />
+
+        </LinearLayout>
+
+        <!-- 底部提示 -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="• 避免随手new Thread造成线程泛滥\n• 统一管理后台线程资源\n• 提供线程复用，减少创建开销\n• 规范任务提交和执行流程\n• 便于资源释放和内存管理"
-            android:textSize="13sp"
-            android:textColor="#333333"
-            android:lineSpacingExtra="4dp" />
-    </LinearLayout>
-
-    <!-- 执行流程说明 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#F3E5F5"
-        android:padding="16dp"
-        android:layout_marginBottom="20dp"
-        android:elevation="2dp">
-        
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="本次演示执行流程："
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#7B1FA2"
-            android:layout_marginBottom="8dp" />
-            
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="1. 主线程接收点击事件\n2. 主线程提交任务给ExecutorService\n3. ExecutorService在后台线程执行网络请求\n4. 后台线程完成请求后切回主线程\n5. 主线程更新UI显示结果\n6. 查看Logcat观察线程切换和任务执行"
-            android:textSize="13sp"
-            android:textColor="#333333"
-            android:lineSpacingExtra="4dp" />
-    </LinearLayout>
-
-    <!-- 新闻列表区域（保留结构，本次不刷新） -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#F5F5F5"
-        android:padding="12dp"
-        android:layout_marginBottom="8dp">
-        
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="新闻列表区域（保留结构，本次不刷新）："
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:textColor="#666666"
-            android:layout_marginBottom="8dp" />
-            
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="说明：保留RecyclerView结构便于后续升级，本次演示聚焦线程管理"
+            android:text="提示：打开 Logcat 查看执行日志（过滤：ExecutorDemo）"
             android:textSize="12sp"
-            android:textColor="#999999"
-            android:layout_marginBottom="8dp" />
-            
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_view"
-            android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:background="#FFFFFF"
-            android:padding="4dp"
-            tools:listitem="@layout/item_news" />
+            android:textColor="#FFFFFF"
+            android:gravity="center"
+            android:padding="10dp"
+            android:background="#FF5722"
+            android:radius="8dp"/>
+
     </LinearLayout>
-
-    <!-- 日志查看提示 -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="提示：请打开Android Studio的Logcat查看详细执行日志（过滤标签：ExecutorDemo）"
-        android:textSize="12sp"
-        android:textColor="#FF5722"
-        android:gravity="center"
-        android:padding="8dp"
-        android:background="#FFECB3" />
-
-</LinearLayout>
+</ScrollView>
